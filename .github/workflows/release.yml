@@ -1,0 +1,66 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: macos-arm64
+            os: macos-latest
+            target: aarch64-apple-darwin
+            artifact: synapse-macos-arm64.tar.gz
+          - label: windows-x64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            artifact: synapse-windows-x64.zip
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build release binary
+        run: cargo build --release --locked --target ${{ matrix.target }}
+
+      - name: Package macOS Apple Silicon binary
+        if: matrix.label == 'macos-arm64'
+        run: |
+          tar -czf ${{ matrix.artifact }} -C target/${{ matrix.target }}/release synapse
+
+      - name: Package Windows x64 binary
+        if: matrix.label == 'windows-x64'
+        shell: pwsh
+        run: |
+          Compress-Archive -Path target/${{ matrix.target }}/release/synapse.exe -DestinationPath ${{ matrix.artifact }}
+
+      - name: Upload release artifact
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          files: ${{ matrix.artifact }}
+          generate_release_notes: true
+
+      - name: Upload workflow artifact (manual runs)
+        uses: actions/upload-artifact@v4
+        if: "!startsWith(github.ref, 'refs/tags/v')"
+        with:
+          name: ${{ matrix.label }}
+          path: ${{ matrix.artifact }}

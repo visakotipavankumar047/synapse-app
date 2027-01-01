@@ -1,0 +1,5 @@
+interface:
+  display_name: Synapse
+  short_description: Save or load a local conversation handoff
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,107 @@
+:root {
+    --motion-button-hover: var(--duration-fast);
+    --motion-sidebar-selection: 180ms;
+    --motion-sidebar-resize: 200ms;
+    --motion-dropdown-open: var(--duration-normal);
+    --motion-page-transition: 200ms;
+    --motion-dialog-open: 220ms;
+    --motion-palette-open: 160ms;
+    --motion-palette-close: var(--duration-fast);
+    --motion-panel-expand: var(--duration-slow);
+    --motion-ease-out: ease-out;
+}
+
+button:enabled,
+.button,
+#links a {
+    transition: background-color var(--motion-button-hover) var(--motion-ease-out),
+        color var(--motion-button-hover) var(--motion-ease-out),
+        border-color var(--motion-button-hover) var(--motion-ease-out);
+}
+
+/* Sidebar components supply their selected colors through their active state. */
+.sidebar-item, .search-trigger {
+    transition: background-color var(--motion-sidebar-selection) var(--motion-ease-out),
+        color var(--motion-sidebar-selection) var(--motion-ease-out),
+        border-color var(--motion-sidebar-selection) var(--motion-ease-out);
+}
+
+.dropdown-content[data-state="open"] {
+    animation: dropdown-in var(--motion-dropdown-open) var(--motion-ease-out);
+}
+
+.page-enter {
+    animation: fade-in var(--motion-page-transition) var(--motion-ease-out);
+}
+
+dialog[open] {
+    animation: dialog-in var(--motion-dialog-open) var(--motion-ease-out);
+}
+
+.command-palette[open] {
+    animation: command-palette-in var(--motion-palette-open) var(--motion-ease-out) both;
+}
+
+.command-palette[open][data-closing] {
+    animation: command-palette-out var(--motion-palette-close) ease-in both;
+    pointer-events: none;
+}
+
+.command-palette[open]::backdrop {
+    background: var(--color-command-scrim);
+    animation: fade-in var(--motion-palette-open) var(--motion-ease-out) both;
+}
+
+.command-palette[open][data-closing]::backdrop {
+    animation: fade-in var(--motion-palette-close) ease-in reverse both;
+}
+
+@keyframes command-palette-in {
+    from { opacity: 0; translate: 0 6px; scale: 0.985; }
+}
+
+@keyframes command-palette-out {
+    to { opacity: 0; translate: 0 5px; scale: 0.99; }
+}
+
+/* Place one content wrapper inside the panel so the row can collapse. */
+.panel-content[data-state="open"] {
+    display: grid;
+    grid-template-rows: 1fr;
+    animation: panel-expand var(--motion-panel-expand) var(--motion-ease-out);
+}
+
+.panel-content[data-state="open"] > * {
+    min-height: 0;
+    overflow: hidden;
+}
+
+@keyframes fade-in {
+    from { opacity: 0; }
+}
+
+@keyframes dropdown-in {
+    from { opacity: 0; translate: 0 -4px; }
+}
+
+@keyframes dialog-in {
+    from { opacity: 0; scale: 0.98; }
+}
+
+@keyframes panel-expand {
+    from { grid-template-rows: 0fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --motion-button-hover: 0ms;
+        --motion-sidebar-selection: 0ms;
+        --motion-sidebar-resize: 0ms;
+        --motion-dropdown-open: 0ms;
+        --motion-page-transition: 0ms;
+        --motion-dialog-open: 0ms;
+        --motion-palette-open: 0ms;
+        --motion-palette-close: 0ms;
+        --motion-panel-expand: 0ms;
+    }
+}

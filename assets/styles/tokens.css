@@ -1,0 +1,82 @@
+:root {
+    color-scheme: light dark;
+    --font-sans: Geist, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    --brand-wordmark-filter: none;
+    --color-primary: #6264f5;
+    --color-primary-hover: #5052db;
+    --color-on-primary: #fff;
+    --color-destructive: #b13146;
+    --color-destructive-hover: #94263a;
+    --color-background: #fafafc;
+    --color-sidebar: #f3f3f6;
+    --color-surface: #fff;
+    --color-border: #e5e5eb;
+    --color-strong-border: #d9d9e4;
+    --color-text: #171820;
+    --color-muted: #626474;
+    --color-hover: #ebebf0;
+    --color-accent-surface: #e8e8fd;
+    --color-accent-border: #d8d7fc;
+    --color-accent-text: #4747b0;
+    --color-focus: #5b5de9;
+    --color-connected: #217547;
+    --color-form-error: #a63243;
+    --color-warning: #8c5916;
+    --color-modal-scrim: #10112278;
+    --color-command-scrim: #10112261;
+    --shadow-action: 0 2px 3px #15165c24;
+    --shadow-dialog: 0 24px 80px #11122545, 0 4px 16px #11122525;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --sidebar-width: 228px;
+    --rail-width: 64px;
+    --header-height: 52px;
+    --duration-fast: 120ms;
+    --duration-normal: 180ms;
+    --duration-slow: 250ms;
+}
+
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] {
+    color-scheme: dark;
+    --brand-wordmark-filter: invert(1);
+    --color-background: #0e0f12;
+    --color-sidebar: #141519;
+    --color-surface: #191a20;
+    --color-border: #292b35;
+    --color-strong-border: #373944;
+    --color-text: #f4f4f8;
+    --color-muted: #a3a5b5;
+    --color-hover: #24252e;
+    --color-accent-surface: #262646;
+    --color-accent-border: #3d3d6b;
+    --color-accent-text: #b9b9ff;
+    --color-focus: #a3a3ff;
+    --color-connected: #8ed5aa;
+    --color-form-error: #ff9da7;
+    --color-warning: #e7b76f;
+}
+
+@media (prefers-color-scheme: dark) {
+    [data-theme="system"] {
+        color-scheme: dark;
+        --brand-wordmark-filter: invert(1);
+        --color-background: #0e0f12;
+        --color-sidebar: #141519;
+        --color-surface: #191a20;
+        --color-border: #292b35;
+        --color-strong-border: #373944;
+        --color-text: #f4f4f8;
+        --color-muted: #a3a5b5;
+        --color-hover: #24252e;
+        --color-accent-surface: #262646;
+        --color-accent-border: #3d3d6b;
+        --color-accent-text: #b9b9ff;
+        --color-focus: #a3a3ff;
+        --color-connected: #8ed5aa;
+        --color-form-error: #ff9da7;
+        --color-warning: #e7b76f;
+    }
+}
