@@ -293,7 +293,7 @@ Available read-only MCP tools:
 
 ## Releasing (GitHub Actions)
 
-Tagging a version builds and attaches release archives exclusively for **macOS Apple Silicon** (`synapse-macos-arm64.tar.gz`) and **Windows x64** (`synapse-windows-x64.zip`):
+Tagging a version builds and attaches release archives exclusively for **macOS Apple Silicon** (`synapse-macos-arm64.dmg`) and **Windows x64** (`synapse-windows-x64.zip`):
 
 ```sh
 git tag v0.1.0

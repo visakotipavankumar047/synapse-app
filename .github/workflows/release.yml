@@ -20,7 +20,7 @@ jobs:
           - label: macos-arm64
             os: macos-latest
             target: aarch64-apple-darwin
-            artifact: synapse-macos-arm64.tar.gz
+            artifact: synapse-macos-arm64.dmg
           - label: windows-x64
             os: windows-latest
             target: x86_64-pc-windows-msvc
@@ -40,10 +40,33 @@ jobs:
       - name: Build release binary
         run: cargo build --release --locked --target ${{ matrix.target }}
 
-      - name: Package macOS Apple Silicon binary
+      - name: Package macOS Apple Silicon DMG
         if: matrix.label == 'macos-arm64'
         run: |
-          tar -czf ${{ matrix.artifact }} -C target/${{ matrix.target }}/release synapse
+          APP_DIR="dmg_root/Synapse.app"
+          mkdir -p "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources"
+          cp "target/${{ matrix.target }}/release/synapse" "$APP_DIR/Contents/MacOS/synapse"
+          chmod +x "$APP_DIR/Contents/MacOS/synapse"
+          cat > "$APP_DIR/Contents/Info.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleName</key><string>Synapse</string>
+            <key>CFBundleDisplayName</key><string>Synapse</string>
+            <key>CFBundleIdentifier</key><string>dev.synapse.desktop</string>
+            <key>CFBundleVersion</key><string>0.1.0</string>
+            <key>CFBundleShortVersionString</key><string>0.1.0</string>
+            <key>CFBundleExecutable</key><string>synapse</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>LSMinimumSystemVersion</key><string>13.0</string>
+            <key>NSHighResolutionCapable</key><true/>
+          </dict>
+          </plist>
+          PLIST
+          ln -s /Applications dmg_root/Applications
+          hdiutil create -volname "Synapse" -srcfolder dmg_root -ov -format UDZO "${{ matrix.artifact }}"
+          rm -rf dmg_root
 
       - name: Package Windows x64 binary
         if: matrix.label == 'windows-x64'
