@@ -74,6 +74,8 @@ jobs:
           </dict>
           </plist>
           PLIST
+          # Ad-hoc sign the bundle so macOS Apple Silicon doesn't report it as "damaged".
+          codesign --force --deep --sign - "$APP_DIR"
           ln -s /Applications dmg_root/Applications
           hdiutil create -volname "Synapse" -srcfolder dmg_root -ov -format UDZO "${{ matrix.artifact }}"
           rm -rf dmg_root
