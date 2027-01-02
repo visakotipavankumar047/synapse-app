@@ -30,6 +30,28 @@ const STYLESHEETS: [Asset; 11] = [
 ];
 const SHORTCUTS: Asset = asset!("/assets/shortcuts.js");
 
+/// Resolve every startup asset using the same handler as the desktop webview.
+#[cfg(feature = "desktop")]
+pub(crate) fn check_ui_assets() -> anyhow::Result<()> {
+    use anyhow::{ensure, Context};
+    use dioxus::asset_resolver::native::serve_asset;
+
+    for asset in
+        STYLESHEETS
+            .into_iter()
+            .chain([APP_ICON, BRAND_LOGO, GEIST, JETBRAINS_MONO, SHORTCUTS])
+    {
+        let path = asset.to_string();
+        let response = serve_asset(&path).with_context(|| format!("Could not load {path}"))?;
+        ensure!(
+            response.status().is_success() && !response.body().is_empty(),
+            "Missing or empty UI asset: {path}"
+        );
+    }
+
+    Ok(())
+}
+
 #[component]
 pub fn App() -> Element {
     let mut revision = use_context_provider(|| WorkspaceRevision(Signal::new(0))).0;

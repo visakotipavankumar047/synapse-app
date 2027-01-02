@@ -227,16 +227,20 @@ synapse/
 ## Getting Started
 
 ### Run the Desktop App
+
+Use Dioxus CLI 0.7.10, which matches the framework in `Cargo.lock`.
+
 ```sh
-cargo run
-# or with Dioxus CLI:
 dx serve --platform desktop
 ```
 
-### Build a Release Binary
+### Build the Desktop Release
+
 ```sh
-cargo build --release --locked
+dx build --platform desktop --release --locked
 ```
+
+Launch the resulting app from `target/dx/synapse/release`. Keep the generated assets with the executable. On macOS they belong in the app's `Contents/Resources/assets` directory. On Windows they belong in the `assets` directory beside `synapse.exe`. GitHub Actions checks these assets before packaging each release.
 
 ### Run Verification Checks
 ```sh

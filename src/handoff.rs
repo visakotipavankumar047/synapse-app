@@ -49,6 +49,13 @@ pub fn maybe_run_cli() -> Result<bool> {
         return Ok(false);
     }
 
+    #[cfg(feature = "desktop")]
+    if args.as_slice() == ["--check-ui-assets"] {
+        crate::app::check_ui_assets()?;
+        println!("All Synapse UI assets are available.");
+        return Ok(true);
+    }
+
     if args[0] == "mcp" {
         crate::mcp::run_stdio()?;
         return Ok(true);

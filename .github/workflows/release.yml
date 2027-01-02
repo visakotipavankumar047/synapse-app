@@ -38,19 +38,19 @@ jobs:
         uses: cargo-bins/cargo-binstall@main
 
       - name: Install Dioxus CLI (dx)
-        run: cargo binstall dioxus-cli@0.7.1 --no-confirm
+        run: cargo binstall dioxus-cli@0.7.10 --no-confirm
 
       - name: Cache Cargo artifacts
         uses: Swatinem/rust-cache@v2
 
       - name: Build desktop app with bundled assets (dx)
-        run: dx build --platform desktop --release --target ${{ matrix.target }}
+        run: dx build --platform desktop --release --target ${{ matrix.target }} --locked
 
       - name: Package macOS Apple Silicon DMG
         if: matrix.label == 'macos-arm64'
         run: |
           set -euo pipefail
-          BIN_PATH="$(find target/dx/synapse/release -type f -name synapse | head -n 1)"
+          BIN_PATH="$(find target/dx/synapse/release -type f -path "*/Contents/MacOS/synapse" -print -quit)"
           if [ -z "$BIN_PATH" ]; then
             echo "Could not find built synapse binary under target/dx/synapse/release"
             exit 1
@@ -65,16 +65,9 @@ jobs:
           cp "$BIN_PATH" "$APP_DIR/Contents/MacOS/synapse"
           chmod +x "$APP_DIR/Contents/MacOS/synapse"
 
-          # Bundle all Dioxus / Manganis assets (CSS, Tailwind, JS, fonts, images) next to the binary.
-          if [ -d "$OUT_DIR/assets" ]; then
-            cp -R "$OUT_DIR/assets" "$APP_DIR/Contents/MacOS/assets"
-          elif [ -d "$OUT_DIR/../Resources/assets" ]; then
-            cp -R "$OUT_DIR/../Resources/assets" "$APP_DIR/Contents/MacOS/assets"
-          else
-            echo "ERROR: bundled assets/ directory not found!"
-            find target/dx/synapse/release -maxdepth 5
-            exit 1
-          fi
+          # The macOS webview resolves assets relative to Contents/Resources.
+          cp -R "$OUT_DIR/../Resources/assets" "$APP_DIR/Contents/Resources/assets"
+          "$APP_DIR/Contents/MacOS/synapse" --check-ui-assets
 
           # Generate multi-resolution AppIcon.icns from appicon.png.
           ICONSET="$(mktemp -d)/AppIcon.iconset"
@@ -121,6 +114,10 @@ jobs:
             throw "Could not find built synapse.exe under target/dx/synapse/release"
           }
           $outDir = $bin.Directory.FullName
+          $check = Start-Process -FilePath $bin.FullName -ArgumentList '--check-ui-assets' -Wait -PassThru
+          if ($check.ExitCode -ne 0) {
+            throw "The Windows executable could not load its packaged UI assets"
+          }
           Compress-Archive -Path "$outDir\*" -DestinationPath ${{ matrix.artifact }} -Force
 
       - name: Upload release artifact
